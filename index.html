@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brawl Stars Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body {
+font-family: 'Segoe UI', Tahoma, sans-serif;
+background: #14192b;
+color: #ffffff;
+margin: 0;
+padding: 16px;
+padding-bottom: 90px;
+}
+h2 {
+text-align: center;
+color: #ffc800;
+text-transform: uppercase;
+letter-spacing: 1px;
+margin-top: 0;
+}
+.grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+.card {
+background: #1e2742;
+border: 2px solid #2e3b63;
+border-radius: 14px;
+padding: 14px 10px;
+text-align: center;
+cursor: pointer;
+transition: 0.15s;
+}
+.card.selected {
+border-color: #ffc800;
+background: #283457;
+transform: scale(1.02);
+}
+.icon { font-size: 32px; margin-bottom: 6px; }
+.title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+.price { color: #4ade80; font-weight: 800; font-size: 16px; }
+
+.input-box {
+margin-top: 18px;
+background: #1e2742;
+padding: 12px;
+border-radius: 12px;
+}
+label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+input {
+width: 100%;
+box-sizing: border-box;
+padding: 10px;
+border-radius: 8px;
+border: 1px solid #3b4b7a;
+background: #0f1424;
+color: #fff;
+font-size: 15px;
+}
+.buy-btn {
+position: fixed;
+bottom: 16px;
+left: 16px;
+right: 16px;
+background: #ffc800;
+color: #14192b;
+border: none;
+border-radius: 12px;
+padding: 15px;
+font-size: 16px;
+font-weight: 800;
+text-transform: uppercase;
+cursor: pointer;
+}
+.buy-btn:disabled {
+background: #475569;
+color: #94a3b8;
+}
+</style>
+</head>
+<body>
+<h2>Brawl Shop</h2>
+
+<div class="grid" id="catalog"></div>
+
+<div class="input-box">
+<label for="playerTag">Тег игрока (например, #2PP) или Supercell ID:</label>
+<input type="text" id="playerTag" placeholder="#XXXXXXXX">
+</div>
+
+<button class="buy-btn" id="buyBtn" disabled>Выберите товар</button>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+const products = [
+{ id: "gems_30", name: "30 Гемов", price: 199, icon: "💎" },
+{ id: "gems_80", name: "80 Гемов", price: 499, icon: "💎" },
+{ id: "gems_170", name: "170 Гемов", price: 990, icon: "💎" },
+{ id: "bp_std", name: "Brawl Pass", price: 699, icon: "🎫" },
+{ id: "bp_plus", name: "Brawl Pass Plus", price: 999, icon: "👑" }
+];
+
+let selectedProduct = null;
+const catalogEl = document.getElementById("catalog");
+const buyBtn = document.getElementById("buyBtn");
+const tagInput = document.getElementById("playerTag");
+
+products.forEach(item => {
+const card = document.createElement("div");
+card.className = "card";
+card.innerHTML = `
+<div class="icon">${item.icon}</div>
+<div class="title">${item.name}</div>
+<div class="price">${item.price} ₽</div>
+`;
+card.onclick = () => {
+document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+card.classList.add("selected");
+selectedProduct = item;
+buyBtn.disabled = false;
+buyBtn.textContent = `Оплатить ${item.price} ₽`;
+};
+catalogEl.appendChild(card);
+});
+
+buyBtn.onclick = () => {
+const tag = tagInput.value.trim();
+if (!tag) {
+tg.showAlert("Укажите тег игрока или почту Supercell ID!");
+return;
+}
+const order = {
+id: selectedProduct.id,
+name: selectedProduct.name,
+price: selectedProduct.price,
+tag: tag
+};
+tg.sendData(JSON.stringify(order));
+};
+</script>
+</body>
+</html>
